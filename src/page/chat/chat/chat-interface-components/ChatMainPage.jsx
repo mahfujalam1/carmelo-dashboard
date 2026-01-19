@@ -32,7 +32,6 @@ function ChatMainPage() {
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
 
   const { data: fetchedMessages = [] } = useGetMessagesQuery(roomId);
-  console.log(fetchedMessages);
 
   const scrollToBottom = () =>
     chatEndRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -41,13 +40,13 @@ function ChatMainPage() {
   useEffect(() => {
     if (fetchedMessages?.data?.length > 0) {
       const sorted = [...fetchedMessages.data].sort(
-        (a, b) => new Date(a.createdAt) - new Date(b.createdAt)
+        (a, b) => new Date(a.createdAt) - new Date(b.createdAt),
       );
       setMessages(sorted);
     } else {
-      setMessages([]);
+      // setMessage([])
     }
-    setLocalMessages([]);
+    // setMessage([])
   }, [fetchedMessages, roomId]);
 
   // Socket message listener
@@ -151,7 +150,7 @@ function ChatMainPage() {
         (file.match(/^data:image/) ||
           file.match(/^blob/) ||
           file.match(/\.(jpg|jpeg|png|gif|webp)$/i) ||
-          file.includes("/uploads/"))
+          file.includes("/uploads/")),
     );
 
     if (imageFiles.length === 0) return null;
@@ -177,8 +176,8 @@ function ChatMainPage() {
       imageFiles.length === 2
         ? "grid-cols-2"
         : imageFiles.length === 3
-        ? "grid-cols-3"
-        : "grid-cols-2";
+          ? "grid-cols-3"
+          : "grid-cols-2";
 
     return (
       <div className={`grid ${gridClass} gap-1 mb-2 max-w-[300px]`}>
@@ -210,11 +209,16 @@ function ChatMainPage() {
           <div className="h-[60px] border-b border-gray-300 bg-white px-3 flex items-center gap-3 shadow-sm">
             <img
               className="w-12 h-12 shadow rounded-full object-cover"
-              src={user2.avatar}
-              alt={user2.fullName}
+              src={
+                user2?.avatar ||
+                "https://via.placeholder.com/150?text=Anonymous"
+              }
+              alt={user2?.fullName || "Deactivated User"}
             />
             <div>
-              <p className="text-lg font-semibold">{user2.fullName}</p>
+              <p className="text-lg font-semibold">
+                {user2?.fullName || "Deactivated User"}
+              </p>
             </div>
           </div>
 
@@ -229,22 +233,25 @@ function ChatMainPage() {
                     key={msg._id || index}
                     className={cn(
                       "flex items-end gap-2",
-                      isMyMessage ? "justify-end" : "justify-start"
+                      isMyMessage ? "justify-end" : "justify-start",
                     )}
                   >
                     {!isMyMessage && (
                       <img
                         className="w-8 h-8 rounded-full object-cover shadow"
-                        src={msg?.sender?.avatar}
-                        alt={msg?.sender?.fullName}
+                        src={
+                          msg?.sender?.avatar ||
+                          "https://via.placeholder.com/150?text=Anonymous"
+                        }
+                        alt={msg?.sender?.fullName || "Deactivated User"}
                       />
                     )}
                     <div
                       className={cn(
-                        "p-3 rounded-2xl text-sm max-w-[60%] shadow",
+                        "p-3 rounded-2xl text-sm max-w-72 shadow",
                         isMyMessage
                           ? "bg-[#0088ff] text-white rounded-br-none"
-                          : "bg-white text-gray-800 rounded-bl-none"
+                          : "bg-white text-gray-800 rounded-bl-none",
                       )}
                     >
                       {/* Render images if files array exists */}
@@ -272,12 +279,14 @@ function ChatMainPage() {
                       ) : null}
 
                       {/* Render message text if exists */}
-                      {msg?.message && <p>{msg?.message}</p>}
+                      {msg?.message && (
+                        <p className="break-words">{msg?.message}</p>
+                      )}
 
                       <div
                         className={cn(
                           "text-[10px] mt-1 opacity-70",
-                          isMyMessage ? "text-gray-200" : "text-gray-500"
+                          isMyMessage ? "text-gray-200" : "text-gray-500",
                         )}
                       >
                         {convertDate(msg?.createdAt)}
@@ -293,7 +302,8 @@ function ChatMainPage() {
                 </div>
                 <p className="text-lg font-semibold">No messages yet</p>
                 <p className="text-sm">
-                  Start a conversation with {user2.fullName}
+                  Start a conversation with{" "}
+                  {user2?.fullName || "Deactivated User"}
                 </p>
               </div>
             )}

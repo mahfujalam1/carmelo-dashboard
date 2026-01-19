@@ -22,7 +22,7 @@ function ChatSiderbar({ setSelectedUser }) {
 export default ChatSiderbar;
 
 const UserChat = ({ data, setSelectedUser }) => {
-  console.log(data);
+  console.log('room data=>',data);
   return (
     <div
       onClick={() => {
@@ -32,12 +32,17 @@ const UserChat = ({ data, setSelectedUser }) => {
       className="flex gap-2 hover:bg-gray-100 p-2 cursor-pointer space-y-2 mb-2 border-b pb-2 border-gray-200 w-full items-center"
     >
       <img
-        className="min-w-12 w-12 h-12 min-h-12 border border-gray-200 shadow rounded-full"
-        src={data?.user2?.avatar}
+        className="min-w-12 w-12 h-12 min-h-12 border border-gray-200 shadow rounded-full bg-black"
+        src={
+          data?.user2?.avatar ||
+          "https://via.placeholder.com/150?text=Anonymous"
+        }
         alt={data?.user2?.fullName}
       />
       <div>
-        <p className="text-lg font-semibold">{data?.user2?.fullName}</p>
+        <p className="text-lg font-semibold">
+          {data?.user2?.fullName || "Deactivated User"}
+        </p>
       </div>
     </div>
   );

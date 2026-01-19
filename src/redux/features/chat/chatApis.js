@@ -5,7 +5,7 @@ const chatApi = baseApi.injectEndpoints({
   endpoints: (builder) => ({
     getChats: builder.query({
       query: () => ({
-        url: "/chats/rooms",
+        url: "/chats/admin-rooms",
         method: "GET",
       }),
       providesTags: [tagTypes.chat],
@@ -13,7 +13,7 @@ const chatApi = baseApi.injectEndpoints({
 
     getMessages: builder.query({
       query: (roomId) => ({
-        url: `/chats/messages/${roomId}`,
+        url: `/chats/admin/messages/${roomId}`,
         method: "GET",
       }),
       providesTags: [tagTypes.chat],

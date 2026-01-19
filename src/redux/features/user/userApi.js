@@ -71,6 +71,12 @@ const userApi = baseApi.injectEndpoints({
         method: "GET",
       }),
     }),
+    getEarningGrowth: builder.query({
+      query: (year) => ({
+        url: `/payments/growth?year=${year}`,
+        method: "GET",
+      }),
+    }),
 
     forgotPassword: builder.mutation({
       query: (email) => ({
@@ -102,6 +108,7 @@ export const {
   useGetAllAdminQuery,
   useGetAllUsersQuery,
   useUsersGrowthQuery,
+  useGetEarningGrowthQuery,
   useDeleteUserMutation,
   useUdpateMyProfileMutation,
   useChangePasswordMutation,

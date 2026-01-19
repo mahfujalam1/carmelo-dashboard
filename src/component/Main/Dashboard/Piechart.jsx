@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, { useEffect, useRef, useState, useMemo } from "react";
 import {
   Chart,
   LineController,
@@ -6,10 +6,11 @@ import {
   PointElement,
   LinearScale,
   CategoryScale,
+  Filler,
   Tooltip,
   Legend,
 } from "chart.js";
-import { useGetPaymentesGrowthQuery } from "../../../redux/features/payments/paymentes";
+import { useGetEarningGrowthQuery } from "../../../redux/features/user/userApi"; // Fetching earning data
 
 Chart.register(
   LineController,
@@ -17,29 +18,12 @@ Chart.register(
   PointElement,
   LinearScale,
   CategoryScale,
+  Filler,
   Tooltip,
-  Legend
+  Legend,
 );
 
-// --- plugin: chart area background gradient ---
-const ChartAreaGradient = {
-  id: "chartAreaGradient",
-  beforeDraw(chart, args, opts) {
-    const { ctx, chartArea } = chart;
-    if (!chartArea) return;
-    const { top, bottom, left, right } = chartArea;
-    const g = ctx.createLinearGradient(0, top, 0, bottom);
-    g.addColorStop(0, opts.from || "rgba(0,0,0,0.06)");
-    g.addColorStop(1, opts.to || "rgba(0,0,0,0)");
-    ctx.save();
-    ctx.fillStyle = g;
-    ctx.fillRect(left, top, right - left, bottom - top);
-    ctx.restore();
-  },
-};
-Chart.register(ChartAreaGradient);
-
-const MONTHS = [
+const MONTHS_EARNING = [
   "Jan",
   "Feb",
   "Mar",
@@ -57,42 +41,71 @@ const MONTHS = [
 export default function EarningGrowthChart() {
   const canvasRef = useRef(null);
   const chartRef = useRef(null);
-  const [year, setYear] = useState(2025);
 
-  // Fetch dynamic data from the API
-  const { data, isLoading, error } = useGetPaymentesGrowthQuery(year);
-  const earingData = data?.data || [];
-  // Process API data into months and totals
+  // Get current year dynamically
+  const currentYear = new Date().getFullYear();
+  const [year, setYear] = useState(currentYear);
+
+  // Fetch earning growth data based on the selected year
+  const { data, isLoading, error } = useGetEarningGrowthQuery(year);
+  const earningData = data?.data || [];
+
+  // Generate years from 2024 to current year
+  const availableYears = useMemo(() => {
+    const startYear = 2024;
+    const years = [];
+    for (let y = startYear; y <= currentYear; y++) {
+      years.push(y);
+    }
+    return years;
+  }, [currentYear]);
+
+  // Process API data into months and total earnings
   const chartData = useMemo(() => {
-    if (!earingData) return [];
-    return MONTHS?.map((_, index) => {
-      const monthData = earingData?.find((item) => item.month === index + 1);
-      return monthData ? monthData.total : 0; // default to 0 if no data for a month
+    if (!earningData || earningData.length === 0) return new Array(12).fill(0);
+    return MONTHS_EARNING.map((_, index) => {
+      const monthData = earningData.find((item) => item.month === index + 1);
+      return monthData ? monthData.total : 0; // Using 'total' for earnings
     });
-  }, [earingData]);
+  }, [earningData]);
 
   useEffect(() => {
     const ctx = canvasRef.current?.getContext("2d");
-    chartRef.current?.destroy();
+    if (!ctx) return;
 
-    // Create the chart
+    // Destroy existing chart instance before creating a new one
+    chartRef.current?.destroy();
     chartRef.current = new Chart(ctx, {
       type: "line",
       data: {
-        labels: MONTHS,
+        labels: MONTHS_EARNING,
         datasets: [
           {
             label: `${year}`,
             data: chartData,
-            fill: false,
-            tension: 0,
+            fill: "start",
+            tension: 0.35,
             borderColor: "#111827",
             borderWidth: 2,
-            pointRadius: 3,
-            pointHoverRadius: 4.5,
+            pointRadius: 3.5,
+            pointHoverRadius: 5,
             pointBackgroundColor: "#ffffff",
             pointBorderColor: "#111827",
             pointBorderWidth: 1.5,
+            backgroundColor: (context) => {
+              const { chart } = context;
+              const { ctx, chartArea } = chart;
+              if (!chartArea) return "rgba(0,0,0,0.06)";
+              const gradient = ctx.createLinearGradient(
+                0,
+                chartArea.top,
+                0,
+                chartArea.bottom,
+              );
+              gradient.addColorStop(0, "rgba(17,24,39,0.25)");
+              gradient.addColorStop(1, "rgba(17,24,39,0.02)");
+              return gradient;
+            },
           },
         ],
       },
@@ -104,21 +117,19 @@ export default function EarningGrowthChart() {
           tooltip: {
             mode: "index",
             intersect: false,
-            callbacks: { label: (ctx) => ` ${ctx.parsed.y}` },
-          },
-          chartAreaGradient: {
-            from: "rgba(17,24,39,0.08)",
-            to: "rgba(17,24,39,0.00)",
+            callbacks: {
+              label: (ctx) => ` ${ctx.parsed.y}`,
+            },
           },
         },
         scales: {
           x: {
-            grid: { color: "rgba(0,0,0,0.08)", drawBorder: false },
+            grid: { color: "rgba(0,0,0,0.06)", drawBorder: false },
             ticks: { color: "#6b7280" },
           },
           y: {
             beginAtZero: true,
-            grid: { color: "rgba(0,0,0,0.08)", drawBorder: false },
+            grid: { color: "rgba(0,0,0,0.06)", drawBorder: false },
             ticks: { color: "#6b7280" },
           },
         },
@@ -126,7 +137,7 @@ export default function EarningGrowthChart() {
     });
 
     return () => chartRef.current?.destroy();
-  }, [year, chartData]); // Depend on year and chartData
+  }, [year, chartData]);
 
   return (
     <div className="rounded-2xl border bg-gray-50 p-4 shadow-sm">
@@ -139,8 +150,11 @@ export default function EarningGrowthChart() {
           value={year}
           onChange={(e) => setYear(Number(e.target.value))}
         >
-          <option value={2025}>2025</option>
-          <option value={2024}>2024</option>
+          {availableYears.map((y) => (
+            <option key={y} value={y}>
+              {y}
+            </option>
+          ))}
         </select>
       </div>
 
