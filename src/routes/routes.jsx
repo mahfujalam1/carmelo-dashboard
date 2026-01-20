@@ -22,6 +22,7 @@ import Templates from "../page/templates/Templates";
 import ProfilePage from "../component/Main/Profile/ProfilePage";
 import NewsTable from "../page/News/NewsTable";
 import AdminRoutes from "./AdminRoutes";
+import ErrorElement from "../component/errorElement/ErrorElement";
 
 const router = createBrowserRouter([
   {
@@ -101,7 +102,7 @@ const router = createBrowserRouter([
   },
   {
     path: "/auth",
-    errorElement: <h1>Auth Error</h1>,
+    errorElement: <ErrorElement/>,
     children: [
       {
         index: true,
