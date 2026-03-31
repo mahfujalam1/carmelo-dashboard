@@ -3,6 +3,7 @@ import React, { useState } from "react";
 import { Modal } from "antd";
 import { Image as ImageIcon } from "lucide-react";// The API call for POST
 import { useAddTemplateMutation } from "../../../redux/features/template/templates";
+import { toast } from "sonner";
 
 const AddCategoryModal = ({ open, onClose, onSubmit }) => {
   const [price, setPrice] = useState("");
@@ -21,7 +22,7 @@ const AddCategoryModal = ({ open, onClose, onSubmit }) => {
 
   const handleSubmit = async () => {
     if (!file || !price) {
-      alert("Please upload an image and enter price!");
+      toast.error("Please upload an image and enter price!");
       return;
     }
 
@@ -82,7 +83,7 @@ const AddCategoryModal = ({ open, onClose, onSubmit }) => {
       <div className="mb-6">
         <label className="block text-sm font-medium mb-2">Price</label>
         <input
-          type="text"
+          type="number"
           placeholder="$120.00"
           value={price}
           onChange={(e) => setPrice(e.target.value)}

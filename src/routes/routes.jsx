@@ -101,8 +101,16 @@ const router = createBrowserRouter([
     ],
   },
   {
+    path: "privacy-policy",
+    element: <PrivacyPolicyPage />,
+  },
+  {
+    path: "terms-conditions",
+    element: <TermsConditions />,
+  },
+  {
     path: "/auth",
-    errorElement: <ErrorElement/>,
+    errorElement: <ErrorElement />,
     children: [
       {
         index: true,

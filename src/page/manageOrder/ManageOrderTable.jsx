@@ -1,5 +1,6 @@
-import { Table, Select, Tag, Empty, Button } from "antd";
+import { Table, Select, Tag, Empty } from "antd";
 import { FileText } from "lucide-react";
+import { useState } from "react";
 import {
   useGetOrdersQuery,
   useUpdateOrderStatusMutation,
@@ -19,16 +20,20 @@ const PAYMENT_STYLES = {
 };
 
 export default function OrderTable() {
+  const [currentPage, setCurrentPage] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
+
   const { data, isLoading } = useGetOrdersQuery({
     order: "desc",
     sortBy: "createdAt",
-    page: 1,
-    limit: 10,
+    page: currentPage,
+    limit: pageSize,
   });
 
   const [updateStatus] = useUpdateOrderStatusMutation();
 
   const orders = data?.data?.orders || [];
+  const totalOrders = data?.data?.total || 0;
 
   const handleStatusChange = async (id, newStatus) => {
     try {
@@ -50,7 +55,7 @@ export default function OrderTable() {
       title: "SL.NO",
       key: "index",
       width: 80,
-      render: (_, __, index) => index + 1,
+      render: (_, __, index) => (currentPage - 1) * pageSize + index + 1,
     },
     {
       title: "Order ID",
@@ -120,7 +125,6 @@ export default function OrderTable() {
     },
   ];
 
-  // Custom empty state
   const customEmpty = (
     <Empty
       image={
@@ -140,7 +144,6 @@ export default function OrderTable() {
     <div className="rounded-2xl border bg-white shadow-sm">
       <div className="flex items-center justify-between px-4 py-3">
         <span className="text-base font-semibold">All Orders</span>
-        
       </div>
 
       <Table
@@ -149,9 +152,17 @@ export default function OrderTable() {
         rowKey="_id"
         loading={isLoading}
         pagination={{
-          pageSize: 10,
-          showSizeChanger: true,
-          showTotal: (total) => `Total ${total} orders`,
+          current: currentPage,
+          pageSize: pageSize,
+          total: totalOrders,
+          showSizeChanger: false,
+          showTotal: (total, range) =>
+            `${range[0]}-${range[1]} of ${total} orders`,
+          pageSizeOptions: ["10", "20", "50", "100"],
+          onChange: (page, size) => {
+            setCurrentPage(page);
+            setPageSize(size);
+          },
         }}
         locale={{ emptyText: customEmpty }}
         scroll={{ x: 1200 }}

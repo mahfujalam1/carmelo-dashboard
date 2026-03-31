@@ -11,7 +11,7 @@ const dashboardApi = baseApi.injectEndpoints({
     }),
     getNewOrder: builder.query({
       query: () => ({
-        url: "/orders/processing",
+        url: "/orders/pending",
         method: "GET",
       }),
       invalidatesTags: [tagTypes.orders],

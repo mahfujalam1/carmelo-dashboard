@@ -12,7 +12,7 @@ const STATUS_STYLES = {
 
 export default function NewOrdersTable() {
   const { data: newOrdersData } = useGetNewOrderQuery();
-  const data = newOrdersData?.data || [];
+  const data = newOrdersData?.data.slice(0,5) || [];
 
   const currency = (v) =>
     new Intl.NumberFormat(undefined, {
@@ -31,6 +31,7 @@ export default function NewOrdersTable() {
     {
       title: "User Email",
       dataIndex: ["user", "email"],
+      render:(email)=>email,
       key: "email",
     },
     {

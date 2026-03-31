@@ -6,7 +6,7 @@ function ChatLayout() {
   const [selectedUser, setSelectedUser] = React.useState(null);
   return (
     <div>
-      <div className="flex gap-1 max-h-[calc(100vh-100px)] overflow-hidden">
+      <div className="flex gap-1 min-h-[calc(100vh-100px)] max-h-[calc(100vh-100px)] overflow-hidden">
         <ChatSiderbar setSelectedUser={setSelectedUser} />
         <ChatMainPage selectedUser={selectedUser} />
       </div>

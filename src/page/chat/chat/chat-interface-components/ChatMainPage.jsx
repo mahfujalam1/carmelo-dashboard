@@ -36,6 +36,14 @@ function ChatMainPage() {
   const scrollToBottom = () =>
     chatEndRef.current?.scrollIntoView({ behavior: "smooth" });
 
+  // ✅ Room change হলে সব clear করুন
+  useEffect(() => {
+    setMessages([]);
+    setLocalMessages([]);
+    setFiles([]);
+    form.resetFields();
+  }, [roomId, form]);
+
   // Fetch messages from DB
   useEffect(() => {
     if (fetchedMessages?.data?.length > 0) {
@@ -43,11 +51,8 @@ function ChatMainPage() {
         (a, b) => new Date(a.createdAt) - new Date(b.createdAt),
       );
       setMessages(sorted);
-    } else {
-      // setMessage([])
     }
-    // setMessage([])
-  }, [fetchedMessages, roomId]);
+  }, [fetchedMessages]);
 
   // Socket message listener
   useEffect(() => {
@@ -87,14 +92,15 @@ function ChatMainPage() {
     const text = form.getFieldValue("message")?.trim();
     if (!text && files.length === 0) return;
 
-    // Local preview message
+    // Local preview message with roomId
     const tempMsg = {
       _id: `temp-${Date.now()}`,
       sender: admin,
       receiver: user2,
+      room: roomId, // ✅ roomId add করা হয়েছে
       createdAt: new Date().toISOString(),
       message: text || "",
-      file: files.length > 0 ? files[0].url : null,
+      files: files.length > 0 ? files.map((f) => f.url) : [], // ✅ files array format
       type: files.length > 0 ? "file" : "text",
     };
     setLocalMessages((prev) => [...prev, tempMsg]);
@@ -199,20 +205,21 @@ function ChatMainPage() {
     );
   };
 
-  const allMessages = [...messages, ...localMessages];
+  // ✅ শুধু current room এর localMessages filter করা
+  const allMessages = [
+    ...messages,
+    ...localMessages.filter((msg) => msg.room === roomId),
+  ];
 
   return (
     <div className="w-full flex flex-col bg-gray-50">
       {user2 && (
         <>
           {/* Header */}
-          <div className="h-[60px] border-b border-gray-300 bg-white px-3 flex items-center gap-3 shadow-sm">
+          <div className="h-[60px] border-t border-gray-100 bg-white px-3 flex items-center gap-3 shadow-md">
             <img
               className="w-12 h-12 shadow rounded-full object-cover"
-              src={
-                user2?.avatar ||
-                "https://via.placeholder.com/150?text=Anonymous"
-              }
+              src={user2?.avatar || "https://i.ibb.co.com/nMpbcPMp/avatar.avif"}
               alt={user2?.fullName || "Deactivated User"}
             />
             <div>
@@ -223,10 +230,9 @@ function ChatMainPage() {
           </div>
 
           {/* Messages */}
-          <div className="flex-1 h-[calc(100vh-300px)] p-4 overflow-y-auto hide-scrollbar flex flex-col gap-3 bg-gray-100">
+          <div className="flex-1 h-screen p-4 overflow-y-auto hide-scrollbar flex flex-col gap-3 bg-gray-100">
             {allMessages.length > 0 ? (
               allMessages.map((msg, index) => {
-                console.log(msg);
                 const isMyMessage = msg?.sender?._id === admin?._id;
                 return (
                   <div
@@ -241,7 +247,7 @@ function ChatMainPage() {
                         className="w-8 h-8 rounded-full object-cover shadow"
                         src={
                           msg?.sender?.avatar ||
-                          "https://via.placeholder.com/150?text=Anonymous"
+                          "https://i.ibb.co.com/nMpbcPMp/avatar.avif"
                         }
                         alt={msg?.sender?.fullName || "Deactivated User"}
                       />
@@ -279,7 +285,9 @@ function ChatMainPage() {
                       ) : null}
 
                       {/* Render message text if exists */}
-                      {msg?.message && (
+                      {msg.message === "undefined" || null ? (
+                        ""
+                      ) : (
                         <p className="break-words">{msg?.message}</p>
                       )}
 

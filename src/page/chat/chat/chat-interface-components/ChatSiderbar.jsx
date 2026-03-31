@@ -3,7 +3,7 @@ import { useGetChatsQuery } from "../../../../redux/features/chat/chatApis";
 function ChatSiderbar({ setSelectedUser }) {
   const { data: userData, isLoading: userDataLoading } = useGetChatsQuery();
   return (
-    <div className="w-[350px] h-full shadow p-1">
+    <div className="w-[350px] min-h-[calc(100vh-100px)] max-h-[calc(100vh-100px)] shadow p-1">
       <input
         className="w-full p-2 h-[50px] border outline-none border-gray-200 rounded mb-4"
         type="text"
@@ -22,7 +22,7 @@ function ChatSiderbar({ setSelectedUser }) {
 export default ChatSiderbar;
 
 const UserChat = ({ data, setSelectedUser }) => {
-  console.log('room data=>',data);
+  console.log("room data=>", data);
   return (
     <div
       onClick={() => {
@@ -32,11 +32,8 @@ const UserChat = ({ data, setSelectedUser }) => {
       className="flex gap-2 hover:bg-gray-100 p-2 cursor-pointer space-y-2 mb-2 border-b pb-2 border-gray-200 w-full items-center"
     >
       <img
-        className="min-w-12 w-12 h-12 min-h-12 border border-gray-200 shadow rounded-full bg-black"
-        src={
-          data?.user2?.avatar ||
-          "https://via.placeholder.com/150?text=Anonymous"
-        }
+        className="min-w-12 w-12 h-12 min-h-12 border border-gray-200 shadow rounded-full "
+        src={data?.user2?.avatar || "https://i.ibb.co.com/nMpbcPMp/avatar.avif"}
         alt={data?.user2?.fullName}
       />
       <div>
